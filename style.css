@@ -1,0 +1,121 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: #f4f4f4;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.card-container {
+    width: 100%;
+    max-width: 400px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.logo { display: flex; align-items: center; }
+.logo img { width: 40px; margin-right: 10px; }
+.logo-text h1 { font-size: 18px; color: #1a237e; text-transform: uppercase; }
+.logo-text p { font-size: 12px; color: #1a237e; font-weight: bold; }
+
+.menu-icon span {
+    display: block;
+    width: 25px;
+    height: 3px;
+    background: #333;
+    margin: 4px 0;
+}
+
+/* Car Card */
+.car-image {
+    padding: 20px;
+    text-align: center;
+}
+.car-image img { width: 100%; height: auto; }
+
+.car-content { padding: 0 20px 20px; }
+.car-content h3 { font-size: 20px; margin-bottom: 15px; color: #333; }
+.description { font-size: 14px; color: #666; margin-bottom: 15px; line-height: 1.4; }
+
+/* Pricing List */
+.pricing-list { list-style: none; }
+.pricing-list li {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    color: #444;
+}
+
+.pricing-list i {
+    background: #1a237e;
+    color: white;
+    font-size: 10px;
+    padding: 5px;
+    border-radius: 50%;
+    margin-right: 15px;
+}
+
+/* The Green Highlight from your image */
+.highlight {
+    border: 3px solid #2ecc71 !important;
+    border-radius: 50px;
+    padding: 10px 15px !important;
+    margin: 5px 0;
+}
+
+/* Button */
+.actions { margin-top: 20px; }
+.call-btn {
+    width: 100%;
+    background: #1a237e;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 5px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Floating WhatsApp */
+.whatsapp-float {
+    position: fixed;
+    bottom: 30px;
+    left: 20px;
+    background: #25d366;
+    color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+    box-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+    cursor: pointer;
+    z-index: 100;
+}

@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Star Tour and Travels</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0d1b3e;
+    --gold: #c9a84c;
+    --gold-light: #f0d080;
+    --white: #ffffff;
+    --cream: #fdf6e3;
+    --gray: #f4f6fb;
+    --text: #1a1a2e;
+    --accent: #e63946;
+    --green: #25D366;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Nunito', sans-serif; color: var(--text); background: var(--white); }
+
+  /* NAVBAR */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4%; height: 68px;
+    box-shadow: 0 2px 18px rgba(0,0,0,0.25);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo .crown { font-size: 1.9rem; color: var(--gold); }
+  .nav-logo-text { font-family: 'Playfair Display', serif; color: var(--white); font-size: 1.05rem; font-weight: 700; line-height: 1.2; }
+  .nav-logo-text span { color: var(--gold); display: block; font-size: 0.7rem; font-weight: 400; letter-spacing: 2px; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 4px; align-items: center; }
+  .nav-links a { color: var(--white); text-decoration: none; font-size: 0.88rem; font-weight: 600; padding: 6px 13px; border-radius: 20px; transition: background 0.2s, color 0.2s; }
+  .nav-links a:hover { background: var(--gold); color: var(--navy); }
+  .nav-links .nav-cta { background: var(--gold); color: var(--navy); font-weight: 700; border-radius: 24px; padding: 8px 18px; }
+  .nav-links .nav-cta:hover { background: var(--gold-light); color: var(--navy); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+  .hamburger span { display: block; width: 26px; height: 3px; background: var(--gold); border-radius: 2px; transition: all 0.3s; }
+
+  /* HERO SLIDER */
+  .hero {
+    position: relative; width: 100%; height: 100vh;
+    overflow: hidden; margin-top: 68px;
+  }
+  .slide {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: opacity 1.3s ease-in-out;
+  }
+  .slide.active { opacity: 1; }
+  .slide::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, rgba(13,27,62,0.5) 0%, rgba(13,27,62,0.78) 100%);
+  }
+  .slide-1 { background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1400&q=80'); }
+  .slide-2 { background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1400&q=80'); }
+  .slide-3 { background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1400&q=80'); }
+  .slide-4 { background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1400&q=80'); }
+  .hero-content {
+    position: relative; z-index: 2; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 0 5%;
+  }
+  .hero-badge {
+    background: var(--gold); color: var(--navy);
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    padding: 6px 22px; border-radius: 30px; margin-bottom: 20px; display: inline-block;
+    animation: fadeDown 1s ease both;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif; color: var(--white);
+    font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; line-height: 1.12; margin-bottom: 16px;
+    animation: fadeDown 1s 0.2s ease both;
+  }
+  .hero h1 .gold { color: var(--gold); }
+  .hero p {
+    color: rgba(255,255,255,0.85); font-size: 1.05rem; max-width: 580px;
+    margin: 0 auto 32px; line-height: 1.7;
+    animation: fadeDown 1s 0.4s ease both;
+  }
+  .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; animation: fadeDown 1s 0.6s ease both; }
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  .slider-dots {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; z-index: 3;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.45); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+  .dot.active { background: var(--gold); transform: scale(1.3); }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--gold); color: var(--navy); font-weight: 700; font-size: 1rem;
+    padding: 13px 30px; border-radius: 32px; border: none; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 4px 18px rgba(201,168,76,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(201,168,76,0.5); }
+  .btn-outline {
+    border: 2px solid var(--white); color: var(--white); font-weight: 700; font-size: 1rem;
+    padding: 11px 28px; border-radius: 32px; background: transparent; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.18s, color 0.18s;
+  }
+  .btn-outline:hover { background: var(--white); color: var(--navy); }
+
+  /* WHATSAPP FLOAT */
+  .whatsapp-float {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--green); width: 58px; height: 58px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 18px rgba(37,211,102,0.5); text-decoration: none;
+    animation: wpulse 2s infinite;
+  }
+  .whatsapp-float svg { width: 30px; height: 30px; fill: white; }
+  @keyframes wpulse { 0%,100% { box-shadow: 0 4px 18px rgba(37,211,102,0.5); } 50% { box-shadow: 0 4px 34px rgba(37,211,102,0.85); } }
+
+  /* SECTIONS */
+  section { padding: 70px 5%; }
+  .section-title { text-align: center; font-family: 'Playfair Display', serif; font-size: clamp(1.5rem, 3.5vw, 2.3rem); font-weight: 800; color: var(--navy); margin-bottom: 8px; }
+  .section-sub { text-align: center; color: #666; font-size: 0.97rem; margin-bottom: 42px; }
+  .gold-line { width: 60px; height: 4px; background: var(--gold); border-radius: 2px; margin: 10px auto 24px; }
+
+  /* SOCIAL BAR */
+  .social-bar {
+    background: var(--white); display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    padding: 26px 5%; border-top: 1px solid #eee; border-bottom: 1px solid #eee;
+  }
+  .social-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 11px 26px; border-radius: 32px; font-weight: 700; font-size: 0.92rem;
+    text-decoration: none; transition: transform 0.18s, box-shadow 0.18s;
+  }
+  .social-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0,0,0,0.18); }
+  .social-btn.wa { background: #25D366; color: white; }
+  .social-btn.ig { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: white; }
+  .social-btn.fb { background: #1877F2; color: white; }
+
+  /* VEHICLE RATE CARDS */
+  #rates { background: var(--navy); }
+  #rates .section-title { color: var(--white); }
+  #rates .section-sub { color: rgba(255,255,255,0.7); }
+  .rates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; }
+  .rate-card {
+    background: rgba(255,255,255,0.06); border: 1.5px solid rgba(201,168,76,0.28);
+    border-radius: 20px; padding: 28px 22px; text-align: center; color: var(--white);
+    transition: transform 0.22s, box-shadow 0.22s, background 0.22s;
+  }
+  .rate-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,0.35); background: rgba(255,255,255,0.1); }
+  .rate-card .car-icon { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .rate-card h3 { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--gold); margin-bottom: 18px; }
+  .rate-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.1); font-size: 0.88rem; }
+  .rate-row:last-child { border: none; }
+  .rate-row .label { color: rgba(255,255,255,0.72); }
+  .rate-row .val { font-weight: 700; color: var(--gold-light); }
+  .rate-card .book-btn {
+    display: block; margin-top: 20px; text-align: center;
+    background: var(--gold); color: var(--navy); font-weight: 700;
+    padding: 11px 20px; border-radius: 12px; text-decoration: none; font-size: 0.93rem;
+    transition: background 0.18s, transform 0.15s;
+  }
+  .rate-card .book-btn:hover { background: var(--gold-light); transform: scale(1.02); }
+
+  /* LOCAL TOUR */
+  #local { background: linear-gradient(135deg, #f8f9ff, var(--cream)); }
+  .local-cta-box {
+    max-width: 700px; margin: 0 auto; background: var(--white); border-radius: 24px;
+    padding: 40px 36px; text-align: center;
+    box-shadow: 0 8px 40px rgba(13,27,62,0.1); border: 2px solid rgba(201,168,76,0.22);
+  }
+  .local-cta-box .city-icon { font-size: 3.5rem; margin-bottom: 14px; display: block; }
+  .local-cta-box h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--navy); margin-bottom: 10px; }
+  .local-cta-box p { color: #555; line-height: 1.75; margin-bottom: 8px; font-size: 0.96rem; }
+  .local-highlight { background: var(--navy); color: var(--white); border-radius: 12px; padding: 14px 20px; margin: 18px 0; font-weight: 700; font-size: 0.97rem; line-height: 1.7; }
+  .local-highlight span { color: var(--gold); font-size: 1.15rem; }
+  .wa-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--green); color: var(--white); font-weight: 700; font-size: 1rem;
+    padding: 14px 32px; border-radius: 32px; text-decoration: none; margin-top: 10px;
+    transition: transform 0.18s, box-shadow 0.18s;
+    box-shadow: 0 4px 18px rgba(37,211,102,0.35);
+  }
+  .wa-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,211,102,0.5); }
+
+  /* PACKAGES */
+  #services { background: var(--gray); }
+  .packages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px; }
+  .pkg-card { background: var(--white); border-radius: 18px; overflow: hidden; box-shadow: 0 4px 22px rgba(13,27,62,0.09); transition: transform 0.22s, box-shadow 0.22s; border: 1.5px solid #e8eaf0; }
+  .pkg-card:hover { transform: translateY(-6px); box-shadow: 0 12px 36px rgba(13,27,62,0.16); }
+  .pkg-header { background: linear-gradient(135deg, var(--navy), #1a3560); padding: 20px 22px 14px; }
+  .pkg-header h3 { font-family: 'Playfair Display', serif; color: var(--white); font-size: 1.12rem; font-weight: 700; margin-bottom: 4px; }
+  .km-badge { background: var(--gold); color: var(--navy); font-size: 0.7rem; font-weight: 700; padding: 2px 12px; border-radius: 20px; display: inline-block; }
+  .pkg-body { padding: 18px 22px; }
+  .pkg-body .note { font-size: 0.82rem; color: #888; margin-bottom: 12px; font-style: italic; }
+  .price-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px dashed #e8eaf0; }
+  .price-row:last-of-type { border-bottom: none; }
+  .price-row .vehicle { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+  .price-row .amount { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 800; color: var(--accent); }
+  .price-row .per-day { font-size: 0.7rem; color: #888; display: block; text-align: right; }
+  .call-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; margin-top: 16px; background: var(--navy); color: var(--white);
+    border: none; border-radius: 12px; padding: 12px 20px; font-size: 0.93rem; font-weight: 700;
+    cursor: pointer; text-decoration: none; transition: background 0.18s, transform 0.15s;
+  }
+  .call-btn:hover { background: var(--gold); color: var(--navy); transform: scale(1.02); }
+
+  /* CONTACT */
+  #contact { background: var(--cream); }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; max-width: 880px; margin: 0 auto; }
+  .contact-info h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--navy); margin-bottom: 18px; }
+  .ci-item { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px; }
+  .ci-item .icon { font-size: 1.1rem; margin-top: 3px; }
+  .ci-item p { color: #555; line-height: 1.7; font-size: 0.94rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 13px; }
+  .contact-form input, .contact-form textarea {
+    border: 1.5px solid #ddd; border-radius: 10px; padding: 12px 16px;
+    font-size: 0.94rem; font-family: 'Nunito', sans-serif; outline: none; transition: border-color 0.2s;
+  }
+  .contact-form input:focus, .contact-form textarea:focus { border-color: var(--gold); }
+  .contact-form textarea { height: 110px; resize: vertical; }
+  .send-btn {
+    background: var(--navy); color: var(--white); border: none; border-radius: 10px;
+    padding: 13px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    font-family: 'Nunito', sans-serif; transition: background 0.18s;
+  }
+  .send-btn:hover { background: var(--gold); color: var(--navy); }
+
+  /* FEEDBACK */
+  #feedback { background: var(--white); }
+  .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .review-card { background: var(--gray); border-radius: 16px; padding: 22px; border-left: 4px solid var(--gold); box-shadow: 0 2px 12px rgba(13,27,62,0.06); }
+  .review-card .stars { color: var(--gold); font-size: 1rem; margin-bottom: 8px; }
+  .review-card p { color: #444; font-size: 0.92rem; line-height: 1.7; font-style: italic; margin-bottom: 12px; }
+  .review-card .reviewer { font-weight: 700; color: var(--navy); font-size: 0.87rem; }
+  .feedback-form { max-width: 500px; margin: 40px auto 0; display: flex; flex-direction: column; gap: 13px; }
+  .feedback-form input, .feedback-form textarea {
+    border: 1.5px solid #ddd; border-radius: 10px; padding: 12px 16px;
+    font-size: 0.94rem; font-family: 'Nunito', sans-serif; outline: none; transition: border-color 0.2s;
+  }
+  .feedback-form input:focus, .feedback-form textarea:focus { border-color: var(--gold); }
+  .feedback-form textarea { height: 100px; resize: vertical; }
+  .feedback-form .send-btn { background: var(--gold); color: var(--navy); }
+  .feedback-form .send-btn:hover { background: var(--navy); color: var(--white); }
+
+  /* TESTIMONIAL */
+  .testimonial-quote { background: linear-gradient(135deg, var(--navy), #1a3560); color: var(--white); padding: 58px 5%; text-align: center; }
+  .testimonial-quote blockquote { font-family: 'Playfair Display', serif; font-size: clamp(1rem, 2.5vw, 1.42rem); font-style: italic; max-width: 800px; margin: 0 auto 16px; line-height: 1.7; color: rgba(255,255,255,0.92); }
+  .tq-mark { font-size: 3rem; color: var(--gold); line-height: 1; display: block; margin-bottom: 8px; }
+  .testimonial-quote cite { color: var(--gold); font-size: 0.9rem; font-weight: 600; font-style: normal; }
+
+  /* FOOTER */
+  footer { background: #060d1f; color: rgba(255,255,255,0.62); padding: 36px 5%; text-align: center; }
+  .footer-logo { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.22rem; font-weight: 700; margin-bottom: 10px; }
+  .footer-social { display: flex; justify-content: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .footer-social a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 18px; border-radius: 20px; font-size: 0.83rem; font-weight: 700; text-decoration: none; }
+  .footer-social a:hover { opacity: 0.82; }
+  .fs-wa { background: #25D366; color: white; }
+  .fs-ig { background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: white; }
+  .fs-fb { background: #1877F2; color: white; }
+  .footer-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+  .footer-links a { color: rgba(255,255,255,0.58); text-decoration: none; font-size: 0.86rem; }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    .nav-links { display: none; flex-direction: column; position: absolute; top: 68px; left: 0; right: 0; background: var(--navy); padding: 16px 5%; gap: 6px; }
+    .nav-links.open { display: flex; }
+    .hamburger { display: flex; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .hero { height: 92vh; }
+    .local-cta-box { padding: 28px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- WHATSAPP FLOAT -->
+<a class="whatsapp-float" href="https://wa.me/9266669991" target="_blank" title="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+    <path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.736 5.47 2.025 7.769L0 32l8.469-2.002A15.936 15.936 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm7.406 19.418c-.407-.203-2.407-1.188-2.78-1.323-.373-.135-.644-.203-.915.203-.271.406-1.05 1.323-1.287 1.594-.237.27-.474.305-.881.102-.407-.203-1.718-.633-3.272-2.018-1.209-1.078-2.026-2.41-2.263-2.816-.237-.407-.025-.627.178-.83.183-.182.406-.474.61-.711.202-.237.27-.407.405-.678.136-.27.068-.508-.034-.711-.102-.203-.915-2.205-1.254-3.019-.33-.793-.666-.685-.915-.698l-.779-.013c-.27 0-.711.101-1.084.508-.372.406-1.422 1.39-1.422 3.39 0 2.001 1.456 3.937 1.659 4.208.203.27 2.866 4.374 6.943 6.133.97.419 1.727.668 2.317.855.973.31 1.859.266 2.559.161.78-.116 2.407-.984 2.745-1.935.339-.95.339-1.766.237-1.936-.1-.169-.373-.27-.78-.474z"/>
+  </svg>
+</a>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">
+    <span class="crown">👑</span>
+    <div class="nav-logo-text">
+      Royal Star Tour and Travels
+      <span>Your Journey, Our Pride</span>
+    </div>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#rates">Our Cars</a>
+    <a href="#local">Local Tour</a>
+    <a href="#services">Packages</a>
+    <a href="#contact">Contact</a>
+    <a href="#feedback">Feedback</a>
+    <a href="https://wa.me/9266669991" target="_blank" class="nav-cta">📞 Book Now</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO SLIDER -->
+<div class="hero" id="home">
+  <div class="slide slide-1 active"></div>
+  <div class="slide slide-2"></div>
+  <div class="slide slide-3"></div>
+  <div class="slide slide-4"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✨ Trusted Tour &amp; Travel Service</div>
+    <h1>Explore India With<br><span class="gold">Royal Star</span> Tours</h1>
+    <p>From the valleys of Kashmir to the heights of Leh Ladakh — we make every journey unforgettable with premium cabs, expert drivers &amp; honest prices.</p>
+    <div class="hero-btns">
+      <a href="#services" class="btn-primary">🗺️ View Packages</a>
+      <a href="https://wa.me/9266669991" target="_blank" class="btn-outline">💬 WhatsApp Us</a>
+    </div>
+  </div>
+  <div class="slider-dots" id="sliderDots">
+    <div class="dot active" onclick="goSlide(0)"></div>
+    <div class="dot" onclick="goSlide(1)"></div>
+    <div class="dot" onclick="goSlide(2)"></div>
+    <div class="dot" onclick="goSlide(3)"></div>
+  </div>
+</div>
+
+<!-- SOCIAL BAR -->
+<div class="social-bar">
+  <a href="https://wa.me/9266669991" target="_blank" class="social-btn wa">
+    <svg width="18" height="18" viewBox="0 0 32 32" fill="white"><path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.736 5.47 2.025 7.769L0 32l8.469-2.002A15.936 15.936 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm7.406 19.418c-.407-.203-2.407-1.188-2.78-1.323-.373-.135-.644-.203-.915.203-.271.406-1.05 1.323-1.287 1.594-.237.27-.474.305-.881.102-.407-.203-1.718-.633-3.272-2.018-1.209-1.078-2.026-2.41-2.263-2.816-.237-.407-.025-.627.178-.83.183-.182.406-.474.61-.711.202-.237.27-.407.405-.678.136-.27.068-.508-.034-.711-.102-.203-.915-2.205-1.254-3.019-.33-.793-.666-.685-.915-.698l-.779-.013c-.27 0-.711.101-1.084.508-.372.406-1.422 1.39-1.422 3.39 0 2.001 1.456 3.937 1.659 4.208.203.27 2.866 4.374 6.943 6.133.97.419 1.727.668 2.317.855.973.31 1.859.266 2.559.161.78-.116 2.407-.984 2.745-1.935.339-.95.339-1.766.237-1.936-.1-.169-.373-.27-.78-.474z"/></svg>
+    Massege
+  </a>
+  <a href="https://www.instagram.com/royalstarstourandtravels?igsh=MWw2ZWc5YXhzYmphbA==" target="_blank" class="social-btn ig">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    Instagram
+  </a>
+  <a href="https://www.facebook.com/share/18VoVP6qZm/" target="_blank" class="social-btn fb">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    Facebook
+<a href="https://youtube.com/https://youtube.com/@royalstarstourandtravels?si=bNrEskuWEkHm4We0" class="social-btn yt" aria-label="YouTube">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="red" xmlns="http://www.w3.org/2000/svg">
+      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/>
+     <polygon fill="#ffffff" points="9.545 15.568 15.818 12 9.545 8.432"/>
+  </svg>
+  YouTube
+</a>
+
+</div>
+
+<!-- VEHICLE RATES -->
+<section id="rates">
+  <div class="section-title" style="color:var(--white)">Our Fleet &amp; Pricing</div>
+  <div class="gold-line"></div>
+  <p class="section-sub" style="color:rgba(255,255,255,0.7)">Transparent per-km &amp; per-day rates — no hidden charges</p>
+  <div class="rates-grid">
+
+    <div class="rate-card">
+      <span class="car-icon">🚗</span>
+      <h3>Sedan</h3>
+      <div class="rate-row"><span class="label">Outstation Rate</span><span class="val">₹14/km</span></div>
+      <div class="rate-row"><span class="label">Per Day Rate</span><span class="val">₹4,500/day</span></div>
+      <div class="rate-row"><span class="label">Extra Hours</span><span class="val">₹200/hr</span></div>
+      <div class="rate-row"><span class="label">Extra KM</span><span class="val">₹14/km</span></div>
+      <div class="rate-row"><span class="label">Capacity</span><span class="val">4 Guests</span></div>
+      <a href="https://wa.me/9266669991?text=Hi, I want to book a Sedan cab. Please share details." target="_blank" class="book-btn">📞 Book Sedan</a>
+    </div>
+
+    <div class="rate-card">
+      <span class="car-icon">🚙</span>
+      <h3>SUV Ertiga</h3>
+      <div class="rate-row"><span class="label">Outstation Rate</span><span class="val">₹15–16/km</span></div>
+      <div class="rate-row"><span class="label">Per Day Rate</span><span class="val">₹5,500/day</span></div>
+      <div class="rate-row"><span class="label">Extra Hours</span><span class="val">₹200/hr</span></div>
+      <div class="rate-row"><span class="label">Extra KM</span><span class="val">₹15–16/km</span></div>
+      <div class="rate-row"><span class="label">Capacity</span><span class="val">6 Guests</span></div>
+      <a href="https://wa.me/9266669991?text=Hi, I want to book a Ertiga SUV cab. Please share details." target="_blank" class="book-btn">📞 Book Ertiga</a>
+    </div>
+
+    <div class="rate-card">
+      <span class="car-icon">🚐</span>
+      <h3>SUV Innova Crysta</h3>
+      <div class="rate-row"><span class="label">Outstation Rate</span><span class="val">₹18–19/km</span></div>
+      <div class="rate-row"><span class="label">Per Day Rate</span><span class="val">₹6,500/day</span></div>
+      <div class="rate-row"><span class="label">Extra Hours</span><span class="val">₹200/hr</span></div>
+      <div class="rate-row"><span class="label">Extra KM</span><span class="val">₹20/km</span></div>
+      <div class="rate-row"><span class="label">Capacity</span><span class="val">6–7 Guests</span></div>
+      <a href="https://wa.me/9266669991?text=Hi, I want to book an Innova Crysta cab. Please share details." target="_blank" class="book-btn">📞 Book Crysta</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- LOCAL TOUR -->
+<section id="local">
+  <div class="section-title">Local City Tours</div>
+  <div class="gold-line"></div>
+  <p class="section-sub">Need a cab within your city? We've got you covered!</p>
+  <div class="local-cta-box">
+    <span class="city-icon">🏙️</span>
+    <h3>Local Cab Service</h3>
+    <p>Whether it's airport drops, hospital visits, shopping trips, or any local commute — our reliable drivers are available around the clock.</p>
+    <p>We offer flexible packages tailored to your requirements. Prices vary by city, vehicle and distance.</p>
+    <div class="local-highlight">
+      📍 Standard Local Package: <span>₹2,500</span> — 8 Hours · 80 KM<br>
+      <small style="color:rgba(255,255,255,0.72);font-weight:400;font-size:0.8rem;">Extra km &amp; hour charges apply beyond package limits</small>
+    </div>
+    <p style="color:#666;font-size:0.9rem;">For custom local plans in your city and same-day bookings — contact us directly on WhatsApp. We respond instantly!</p>
+    <a href="https://wa.me/9266669991?text=Hi, I need a local cab service. Please share plans and pricing." target="_blank" class="wa-btn">
+      <svg width="20" height="20" viewBox="0 0 32 32" fill="white"><path d="M16 0C7.163 0 0 7.163 0 16c0 2.822.736 5.47 2.025 7.769L0 32l8.469-2.002A15.936 15.936 0 0016 32c8.837 0 16-7.163 16-16S24.837 0 16 0zm7.406 19.418c-.407-.203-2.407-1.188-2.78-1.323-.373-.135-.644-.203-.915.203-.271.406-1.05 1.323-1.287 1.594-.237.27-.474.305-.881.102-.407-.203-1.718-.633-3.272-2.018-1.209-1.078-2.026-2.41-2.263-2.816-.237-.407-.025-.627.178-.83.183-.182.406-.474.61-.711.202-.237.27-.407.405-.678.136-.27.068-.508-.034-.711-.102-.203-.915-2.205-1.254-3.019-.33-.793-.666-.685-.915-.698l-.779-.013c-.27 0-.711.101-1.084.508-.372.406-1.422 1.39-1.422 3.39 0 2.001 1.456 3.937 1.659 4.208.203.27 2.866 4.374 6.943 6.133.97.419 1.727.668 2.317.855.973.31 1.859.266 2.559.161.78-.116 2.407-.984 2.745-1.935.339-.95.339-1.766.237-1.936-.1-.169-.373-.27-.78-.474z"/></svg>
+      Chat on WhatsApp for Local Plans
+    </a>
+  </div>
+</section>
+
+<!-- TOUR PACKAGES -->
+<section id="services">
+  <div class="section-title">Tour Packages</div>
+  <div class="gold-line"></div>
+  <p class="section-sub">One-way &amp; multi-day trips from Delhi to top destinations</p>
+  <div class="packages-grid">
+
+    <div class="pkg-card">
+      <div class="pkg-header"><h3>🛕 Delhi to Vaishno Devi</h3><span class="km-badge">~1400 KM Round Trip</span></div>
+      <div class="pkg-body">
+        <p class="note">One-way fare to Katra</p>
+        <div class="price-row"><div class="vehicle">🚗 Sedan</div><div class="amount">₹20,000</div></div>
+        <div class="price-row"><div class="vehicle">🚙 SUV Ertiga</div><div class="amount">₹26,600</div></div>
+        <div class="price-row"><div class="vehicle">🚐 SUV Crysta</div><div class="amount">₹31,800</div></div>
+        <a href="https://wa.me/9266669991?text=Hi, I want to book Delhi to Vaishno Devi trip" target="_blank" class="call-btn">📞 Click to Call / WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="pkg-card">
+      <div class="pkg-header"><h3>🏔️ Delhi to Kashmir</h3><span class="km-badge">~1750 KM</span></div>
+      <div class="pkg-body">
+        <p class="note">Scenic Kashmir journey — one-way fare</p>
+        <div class="price-row"><div class="vehicle">🚗 Sedan</div><div class="amount">₹25,500</div></div>
+        <div class="price-row"><div class="vehicle">🚙 SUV Ertiga</div><div class="amount">₹34,500</div></div>
+        <div class="price-row"><div class="vehicle">🚐 SUV Crysta</div><div class="amount">₹40,000</div></div>
+        <a href="https://wa.me/9266669991?text=Hi, I want to book Delhi to Kashmir trip" target="_blank" class="call-btn">📞 Click to Call / WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="pkg-card">
+      <div class="pkg-header"><h3>🏔️ Delhi to Leh Ladakh</h3><span class="km-badge">~2000 KM</span></div>
+      <div class="pkg-body">
+        <p class="note">Per day pricing — multi-day mountain adventure</p>
+        <div class="price-row"><div class="vehicle">🚗 Sedan</div><div class="amount">₹4,500<span class="per-day">/day</span></div></div>
+        <div class="price-row"><div class="vehicle">🚙 SUV Ertiga</div><div class="amount">₹5,500<span class="per-day">/day</span></div></div>
+        <div class="price-row"><div class="vehicle">🚐 SUV Crysta</div><div class="amount">₹6,500<span class="per-day">/day</span></div></div>
+        <a href="https://wa.me/9266669991?text=Hi, I want to book Delhi to Leh Ladakh trip" target="_blank" class="call-btn">📞 Click to Call / WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="pkg-card">
+      <div class="pkg-header"><h3>🌄 Delhi to Spiti Valley</h3><span class="km-badge">~1700 KM</span></div>
+      <div class="pkg-body">
+        <p class="note">Per day — cold desert valley exploration</p>
+        <div class="price-row"><div class="vehicle">🚗 Sedan</div><div class="amount">₹4,000<span class="per-day">/day</span></div></div>
+        <div class="price-row"><div class="vehicle">🚙 SUV Ertiga</div><div class="amount">₹5,500<span class="per-day">/day</span></div></div>
+        <div class="price-row"><div class="vehicle">🚐 SUV Crysta</div><div class="amount">₹6,500<span class="per-day">/day</span></div></div>
+        <a href="https://wa.me/9266669991?text=Hi, I want to book Delhi to Spiti Valley trip" target="_blank" class="call-btn">📞 Click to Call / WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="pkg-card">
+      <div class="pkg-header"><h3>🏕️ Delhi to Manali</h3><span class="km-badge">~1200 KM Round Trip</span></div>
+      <div class="pkg-body">
+        <p class="note">One-way — hills of Himachal Pradesh</p>
+        <div class="price-row"><div class="vehicle">🚗 Sedan</div><div class="amount">₹19,000</div></div>
+        <div class="price-row"><div class="vehicle">🚙 SUV Ertiga</div><div class="amount">₹25,000</div></div>
+        <div class="price-row"><div class="vehicle">🚐 SUV Crysta</div><div class="amount">₹28,000</div></div>
+        <p class="note" style="color:#c0392b;margin-top:6px;">* Sissu / extra stops charged separately</p>
+        <a href="https://wa.me/9266669991?text=Hi, I want to book Delhi to Manali trip" target="_blank" class="call-btn">📞 Click to Call / WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="pkg-card">
+      <div class="pkg-header"><h3>🙏 Delhi to Char Dham</h3><span class="km-badge">~2500 KM</span></div>
+      <div class="pkg-body">
+        <p class="note">Per day — sacred pilgrimage yatra</p>
+        <div class="price-row"><div class="vehicle">🚗 Sedan</div><div class="amount">₹4,500<span class="per-day">/day</span></div></div>
+        <div class="price-row"><div class="vehicle">🚙 SUV Ertiga</div><div class="amount">₹5,500<span class="per-day">/day</span></div></div>
+        <div class="price-row"><div class="vehicle">🚐 SUV Crysta</div><div class="amount">₹6,500<span class="per-day">/day</span></div></div>
+        <a href="https://wa.me/9266669991?text=Hi, I want to book Delhi to Char Dham trip" target="_blank" class="call-btn">📞 Click to Call / WhatsApp</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-title">Contact Us</div>
+  <div class="gold-line"></div>
+  <p class="section-sub">We're here to help you plan your perfect trip</p>
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h3>Get In Touch</h3>
+      <div class="ci-item"><span class="icon">📞</span><p><strong>Call / WhatsApp:</strong><br>+91 9266669991</p></div>
+      <div class="ci-item"><span class="icon">💬</span><p><strong>WhatsApp:</strong><br><a href="https://wa.me/9266669991" target="_blank" style="color:#25D366;font-weight:700;">Click to Chat</a></p></div>
+      <div class="ci-item"><span class="icon">📸</span><p><strong>Instagram:</strong><br><a href="https://www.instagram.com/royalstarstourandtravels?igsh=MWw2ZWc5YXhzYmphbA==" target="_blank" style="color:#833ab4;font-weight:700;">@royalstarstourandtravels</a></p></div>
+      <div class="ci-item"><span class="icon">📘</span><p><strong>Facebook:</strong><br><a href="https://www.facebook.com/share/18VoVP6qZm/" target="_blank" style="color:#1877F2;font-weight:700;">Royal Star Tour &amp; Travels</a></p></div>
+      <div class="ci-item"><span class="icon">⏰</span><p><strong>Available:</strong><br>24/7 — Always here for you</p></div>
+    </div>
+    <div>
+      <div class="contact-form">
+        <input type="text" placeholder="Your Full Name" id="cname">
+        <input type="tel" placeholder="Your Phone Number" id="cphone">
+        <input type="text" placeholder="Destination (e.g. Delhi to Manali)" id="cdest">
+        <textarea placeholder="Travel dates, passengers, special requirements..." id="cmsg"></textarea>
+        <button class="send-btn" onclick="sendContactWhatsApp()">📩 Send Enquiry via WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEEDBACK -->
+<section id="feedback">
+  <div class="section-title">Customer Reviews</div>
+  <div class="gold-line"></div>
+  <p class="section-sub">Real experiences from our happy travellers</p>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"We had a good experience with them. The agent assisted us throughout the trip. I would suggest others to go with Royal Star — truly professional service!"</p>
+      <div class="reviewer">— Priya Sharma, Delhi</div>
+    </div>
+    <div class="review-card">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"Enjoyed the Nature and snow to the fullest! The driver was excellent, very knowledgeable about routes to Manali. Will definitely book again!"</p>
+      <div class="reviewer">— Rahul Verma, Noida</div>
+    </div>
+    <div class="review-card">
+      <div class="stars">⭐⭐⭐⭐⭐</div>
+      <p>"Vaishno Devi trip was smooth and on-time. Clean cab, polite driver, fair price. Very happy with Royal Star Tour and Travels!"</p>
+      <div class="reviewer">— Sunita Gupta, Panipat</div>
+    </div>
+  </div>
+  <div class="feedback-form">
+    <div class="section-title" style="font-size:1.3rem;margin-bottom:0">Share Your Experience</div>
+    <div class="gold-line"></div>
+    <input type="text" placeholder="Your Name" id="fname">
+    <input type="text" placeholder="Trip Destination (e.g. Manali)" id="ftrip">
+    <textarea placeholder="Write your feedback here..." id="fmsg"></textarea>
+    <button class="send-btn" onclick="sendFeedbackWhatsApp()">📨 Send Feedback via WhatsApp</button>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<div class="testimonial-quote">
+  <span class="tq-mark">"</span>
+  <blockquote>
+    We had a good experience with them. Agent assisted us throughout the trip.
+    I would suggest others to go with you guys. Of course the Nature and
+    enjoyed the snow to the fullest.
+  </blockquote>
+  <cite>— Happy Traveller, Royal Star Tour and Travels</cite>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">👑 Royal Star Tour and Travels</div>
+  <p>Your trusted travel partner for all destinations across India</p>
+  <div class="footer-social">
+    <a href="https://wa.me/9266669991" target="_blank" class="fs-wa">📱 WhatsApp</a>
+    <a href="https://www.instagram.com/royalstarstourandtravels?igsh=MWw2ZWc5YXhzYmphbA==" target="_blank" class="fs-ig">📸 Instagram</a>
+    <a href="https://www.facebook.com/share/18VoVP6qZm/" target="_blank" class="fs-fb">📘 Facebook</a>
+     <!-- <a href="https://www.youtube.com/share/18VoVP6qZm/" target="_blank" class="fs-yt"> 🟥⃢ YouTube</a> -->
+  </div>
+  <div class="footer-links">
+    <a href="#home">Home</a><a href="#rates">Our Cars</a><a href="#local">Local Tour</a>
+    <a href="#services">Packages</a><a href="#contact">Contact</a><a href="#feedback">Feedback</a>
+  </div>
+  <p style="margin-top:10px;font-size:0.79rem;">© 2026 Royal Star Tour and Travels · artourandtravels.com · All Rights Reserved</p>
+</footer>
+
+<script>
+  function toggleMenu() {
+    document.getElementById('navLinks').classList.toggle('open');
+  }
+
+  // HERO SLIDER
+  let cur = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dots = document.querySelectorAll('.dot');
+  function goSlide(n) {
+    slides[cur].classList.remove('active');
+    dots[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dots[cur].classList.add('active');
+  }
+  setInterval(() => goSlide((cur + 1) % slides.length), 4500);
+
+  // WHATSAPP FORMS
+  function sendContactWhatsApp() {
+    const n = document.getElementById('cname').value.trim();
+    const p = document.getElementById('cphone').value.trim();
+    const d = document.getElementById('cdest').value.trim();
+    const m = document.getElementById('cmsg').value.trim();
+    const t = encodeURIComponent(`Hi Royal Star Tours!\n\nName: ${n}\nPhone: ${p}\nDestination: ${d}\nMessage: ${m}`);
+    window.open(`https://wa.me/9266669991?text=${t}`, '_blank');
+  }
+  function sendFeedbackWhatsApp() {
+    const n = document.getElementById('fname').value.trim();
+    const t2 = document.getElementById('ftrip').value.trim();
+    const m = document.getElementById('fmsg').value.trim();
+    const t = encodeURIComponent(`Feedback from ${n}\nTrip: ${t2}\n\n${m}`);
+    window.open(`https://wa.me/9266669991?text=${t}`, '_blank');
+  }
+
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').style.boxShadow =
+      window.scrollY > 30 ? '0 4px 24px rgba(0,0,0,0.35)' : '0 2px 18px rgba(0,0,0,0.22)';
+  });
+</script>
+</body>
+</html>
